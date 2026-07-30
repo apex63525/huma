@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume & Portfolio Builder Ultra Pro Max</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: #111827;
+      --card-inner: #1f293d;
+      --input-bg: #182235;
+      --border-color: #2b3952;
+      --accent-purple: #7c3aed;
+      --accent-pink: #ec4899;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --theme-color: #111827;
+      --theme-accent: #7c3aed;
+      --card-radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 15px;
+      min-height: 100vh;
+    }
+
+    /* ========== VIEW-ONLY MODE (Client sees this) ========== */
+    body.view-mode {
+      background: #f3f4f6;
+      padding: 0;
+    }
+    body.view-mode .app-container {
+      max-width: 100%;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+    body.view-mode .top-bar,
+    body.view-mode .nav-tabs,
+    body.view-mode #edit-tab,
+    body.view-mode .admin-only {
+      display: none !important;
+    }
+    body.view-mode #preview-tab {
+      display: block !important;
+      min-height: 100vh;
+      background: #f3f4f6;
+    }
+    body.view-mode .cv-body {
+      max-width: 700px;
+    }
+
+    /* Floating Admin Unlock Button (tiny, bottom-right) */
+    .admin-fab {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.85);
+      color: #a78bfa;
+      border: 1px solid #2b3952;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 9999;
+      font-size: 1rem;
+      opacity: 0.45;
+      transition: all 0.25s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .admin-fab:hover {
+      opacity: 1;
+      transform: scale(1.1);
+      background: #7c3aed;
+      color: white;
+    }
+    body.admin-mode .admin-fab {
+      display: none;
+    }
+
+    /* Password Modal */
+    .admin-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    .admin-modal-overlay.show {
+      display: flex;
+    }
+    .admin-modal {
+      background: #111827;
+      border: 1px solid #2b3952;
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .admin-modal h3 {
+      font-family: 'Outfit', sans-serif;
+      margin-bottom: 8px;
+      color: #f9fafb;
+    }
+    .admin-modal p {
+      color: #9ca3af;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+    }
+    .admin-modal input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #182235;
+      border: 1px solid #2b3952;
+      border-radius: 10px;
+      color: white;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .admin-modal input:focus {
+      border-color: #7c3aed;
+    }
+    .admin-modal .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .admin-modal .btn-row .btn {
+      flex: 1;
+      justify-content: center;
+    }
+    .admin-error {
+      color: #f87171;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background-color: var(--card-bg);
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+    }
+
+    .top-bar .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+      -webkit-text-fill-color: white;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-green { background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: white; }
+    .btn-purple { background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); color: white; }
+    .btn-pink { background: linear-gradient(135deg, #db2777 0%, #ec4899 100%); color: white; }
+    .btn-blue { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); color: white; }
+    .btn-secondary { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { background: var(--card-inner); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      background-color: #0d131f;
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px 10px 0 10px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: 10px 10px 0 0;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: #a78bfa;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--card-bg);
+    }
+
+    /* Form Section */
+    .content-section { padding: 24px; }
+
+    .card {
+      background-color: #141d2e;
+      border: 1px solid var(--border-color);
+      border-radius: var(--card-radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover { border-color: #3b4c6b; }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f3f4f6;
+    }
+
+    .card-title i { color: #a78bfa; margin-right: 6px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+    }
+
+    /* Section Toggle Checkbox Styling */
+    .section-toggle {
+      accent-color: var(--accent-purple);
+      transform: scale(1.2);
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Color Palette Picker */
+    .color-picker {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .color-swatch:hover, .color-swatch.active {
+      transform: scale(1.15);
+      border-color: #ffffff;
+    }
+
+    .dynamic-item {
+      background: var(--card-inner);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    /* QR Code Generator Box */
+    .qr-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--card-inner);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .qr-preview-box img {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      background: white;
+      padding: 4px;
+    }
+
+    /* Target Resultant Design (LIVE PREVIEW) */
+    #preview-tab {
+      display: none;
+      background: #f3f4f6;
+      color: #111827;
+      padding: 0;
+      min-height: 800px;
+    }
+
+    .cv-top-header {
+      background-color: var(--theme-color);
+      color: white;
+      padding: 40px 24px 30px 24px;
+      text-align: center;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      transition: background 0.3s;
+      position: relative;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .cv-avatar-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .cv-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .cv-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .cv-role {
+      font-size: 0.95rem;
+      color: #d1d5db;
+      opacity: 0.9;
+      margin-bottom: 22px;
+      font-weight: 500;
+    }
+
+    /* Action Buttons (Direct Links) */
+    .action-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      max-width: 550px;
+      margin: 0 auto;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .action-link {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s;
+      flex: 1;
+      min-width: 110px;
+      justify-content: center;
+    }
+
+    .action-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    .cv-body {
+      padding: 28px 20px;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .cv-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      border: 1px solid #e5e7eb;
+    }
+
+    .cv-card h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--theme-color);
+      border-bottom: 2px solid var(--theme-color);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 16px;
+      border-left: 2px solid #e5e7eb;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--theme-accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      margin: 3px;
+    }
+
+    .qr-cv-card {
+      text-align: center;
+      background: linear-gradient(135deg, #f9fafb 0%, #edf2f7 100%);
+    }
+
+    .qr-cv-card img {
+      width: 110px;
+      height: 110px;
+      border-radius: 12px;
+      margin: 10px auto;
+      border: 2px solid #e5e7eb;
+    }
+
+    /* --- ADVANCED FEATURES CSS --- */
+    
+    /* Layout Variations */
+    .layout-modern .cv-card {
+      border-left: 4px solid var(--theme-accent);
+      border-top: none;
+    }
+    .layout-modern .cv-card h2 {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 12px;
+    }
+    .layout-minimal .cv-top-header {
+      background: transparent;
+      color: #111827;
+      box-shadow: none;
+      border-bottom: 2px solid #e5e7eb;
+      border-radius: 0;
+    }
+    .layout-minimal .cv-name { color: #111827; }
+    .layout-minimal .cv-role { color: #6b7280; }
+    .layout-minimal .action-link {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #e5e7eb;
+    }
+    .layout-minimal .action-link:hover {
+      background: #e5e7eb;
+    }
+
+    /* Dark Preview Mode */
+    .dark-preview {
+      background: #0b0f19 !important;
+      color: #f9fafb !important;
+    }
+    .dark-preview .cv-card {
+      background: #1f293d !important;
+      border-color: #2b3952 !important;
+      color: #f9fafb !important;
+    }
+    .dark-preview .cv-card h2 {
+      color: #a78bfa !important;
+      border-bottom-color: #a78bfa !important;
+    }
+    .dark-preview .timeline-item {
+      border-left-color: #2b3952 !important;
+    }
+    .dark-preview .timeline-item strong {
+      color: #f9fafb !important;
+    }
+    .dark-preview .timeline-item p {
+      color: #9ca3af !important;
+    }
+    .dark-preview .badge {
+      background: #111827 !important;
+      border-color: #2b3952 !important;
+      color: #f9fafb !important;
+    }
+    .dark-preview .qr-cv-card {
+      background: linear-gradient(135deg, #111827 0%, #1f293d 100%) !important;
+    }
+    .dark-preview .qr-cv-card p {
+      color: #9ca3af !important;
+    }
+    .layout-minimal.dark-preview .cv-top-header {
+      background: transparent !important;
+      color: #f9fafb !important;
+      border-bottom-color: #2b3952 !important;
+    }
+    .layout-minimal.dark-preview .cv-name { color: #f9fafb !important; }
+    .layout-minimal.dark-preview .cv-role { color: #9ca3af !important; }
+    .layout-minimal.dark-preview .action-link {
+      background: #1f293d !important;
+      color: #f9fafb !important;
+      border-color: #2b3952 !important;
+    }
+
+    /* Print Styles for PDF Export */
+    @media print {
+      body { background: white !important; padding: 0 !important; color: black !important; }
+      .top-bar, .nav-tabs, .form-tab-content { display: none !important; }
+      #preview-tab { 
+        display: block !important; 
+        background: white !important; 
+        color: black !important;
+        min-height: auto !important;
+      }
+      .app-container { border: none; max-width: 100%; box-shadow: none; background: white !important; }
+      .cv-card { 
+        box-shadow: none !important; 
+        border: 1px solid #ddd !important; 
+        page-break-inside: avoid !important; 
+        background: white !important;
+        color: black !important;
+      }
+      .cv-card h2 { color: black !important; border-bottom-color: black !important; }
+      .timeline-item { border-left-color: #ccc !important; }
+      .timeline-item strong { color: black !important; }
+      .timeline-item p { color: #333 !important; }
+      .badge { background: #f3f4f6 !important; border-color: #ddd !important; color: #333 !important; }
+      .cv-top-header { 
+        background: #111827 !important; 
+        color: white !important; 
+        -webkit-print-color-adjust: exact; 
+        print-color-adjust: exact; 
+      }
+      .action-link { 
+        background: rgba(255,255,255,0.1) !important; 
+        color: white !important; 
+        border-color: rgba(255,255,255,0.3) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="view-mode">
+
+<!-- Tiny floating button to unlock Admin (only visible in view mode) -->
+<button class="admin-fab" onclick="openAdminModal()" title="Admin Login">
+  <i class="fa-solid fa-lock"></i>
+</button>
+
+<!-- Password Modal -->
+<div class="admin-modal-overlay" id="adminModal">
+  <div class="admin-modal">
+    <h3><i class="fa-solid fa-shield-halved"></i> Admin Access</h3>
+    <p>Enter the secret password to unlock the editor</p>
+    <div class="admin-error" id="adminError">Incorrect password. Try again.</div>
+    <input type="password" id="adminPassword" placeholder="Enter password..." onkeydown="if(event.key==='Enter') attemptAdminLogin()">
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeAdminModal()">Cancel</button>
+      <button class="btn btn-purple" onclick="attemptAdminLogin()"><i class="fa-solid fa-unlock"></i> Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-container">
+  <!-- Top Bar Controls (Admin only) -->
+  <div class="top-bar admin-only">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+      Career Suite Pro Ultra
+    </div>
+    <div class="action-btns">
+      <button class="btn btn-green" onclick="saveJSON()"><i class="fa-solid fa-download"></i> Save Data</button>
+      <button class="btn btn-blue" onclick="triggerRestore()"><i class="fa-solid fa-upload"></i> Load Data</button>
+      <input type="file" id="restoreFile" style="display:none;" onchange="loadJSON(event)">
+      <button class="btn btn-purple" onclick="exportHTML()"><i class="fa-solid fa-code"></i> Export HTML</button>
+      <button class="btn btn-pink" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+      <button class="btn btn-secondary" onclick="copyClientLink()"><i class="fa-solid fa-link"></i> Copy Client Link</button>
+      <button class="btn btn-secondary" onclick="lockAdmin()" title="Lock editor & go to view-only mode"><i class="fa-solid fa-lock"></i> Lock</button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs (Admin only) -->
+  <div class="nav-tabs admin-only">
+    <button class="tab-btn active" id="tab-edit-btn" onclick="switchTab('edit')"><i class="fa-solid fa-sliders"></i> Edit & Customize</button>
+    <button class="tab-btn" id="tab-preview-btn" onclick="switchTab('preview')"><i class="fa-solid fa-eye"></i> Live Interactive Preview</button>
+  </div>
+
+  <!-- EDIT DATA FORM -->
+  <div id="edit-tab" class="content-section form-tab-content">
+    
+    <!-- Completeness Progress & Theme Toggle -->
+    <div class="card" style="padding: 16px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 250px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <span style="font-size: 0.85rem; font-weight: 700; color: #a78bfa;">Resume Completeness</span>
+          <span id="completeness-text" style="font-size: 0.85rem; font-weight: 700; color: #10b981;">0%</span>
+        </div>
+        <div style="background: var(--input-bg); border-radius: 10px; height: 10px; overflow: hidden;">
+          <div id="completeness-bar" style="background: linear-gradient(90deg, #10b981, #06b6d4); height: 100%; width: 0%; transition: width 0.4s ease;"></div>
+        </div>
+      </div>
+      <button class="btn btn-secondary" onclick="togglePreviewTheme()" style="white-space: nowrap;"><i class="fa-solid fa-moon"></i> Toggle Preview Theme</button>
+    </div>
+
+    <!-- AI Enhancers & ATS Scanner -->
+    <div class="card">
+      <div class="card-title"><span><i class="fa-solid fa-robot"></i> AI Enhancers & ATS Keyword Matcher</span></div>
+      <div class="form-group">
+        <label>ATS Job Description Matcher</label>
+        <textarea id="atsJobDesc" placeholder="Paste target Job Description here to analyze keyword match..."></textarea>
+      </div>
+      <button class="btn btn-purple" onclick="scanATS()"><i class="fa-solid fa-chart-line"></i> Calculate ATS Score</button>
+      <div id="atsResult" style="margin-top: 12px; font-weight: 700; color: #10b981;"></div>
+    </div>
+
+    <!-- Design Engine & Styling -->
+    <div class="card">
+      <div class="card-title"><span><i class="fa-solid fa-palette"></i> Design Engine & Theme Customizer</span></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Resume Layout Template</label>
+          <select id="layoutSelect" onchange="changeLayout(this.value)">
+            <option value="classic">Classic Centered (Default)</option>
+            <option value="modern">Modern Accent (Left Border Highlights)</option>
+            <option value="minimal">Minimalist Clean (Light & Simple)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Custom Header Theme Color</label>
+          <div class="color-picker">
+            <div class="color-swatch active" style="background: #111827;" onclick="changeTheme('#111827', '#7c3aed')"></div>
+            <div class="color-swatch" style="background: #0f172a;" onclick="changeTheme('#0f172a', '#3b82f6')"></div>
+            <div class="color-swatch" style="background: #1e1b4b;" onclick="changeTheme('#1e1b4b', '#a855f7')"></div>
+            <div class="color-swatch" style="background: #064e3b;" onclick="changeTheme('#064e3b', '#10b981')"></div>
+            <div class="color-swatch" style="background: #881337;" onclick="changeTheme('#881337', '#f43f5e')"></div>
+            <div class="color-swatch" style="background: #78350f;" onclick="changeTheme('#78350f', '#f59e0b')"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile & Media -->
+    <div class="card">
+      <div class="card-title"><span><i class="fa-solid fa-user-gear"></i> Profile & Media Setup</span></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Profile Picture</label>
+          <input type="file" id="profileImageInput" accept="image/*" onchange="handleImageUpload(event)">
+        </div>
+        <div class="form-group">
+          <label class="toggle-label">
+            <input type="checkbox" id="toggle-qr" class="section-toggle" checked onchange="updatePreview()"> 
+            Generate Shareable QR Code
+          </label>
+          <div class="qr-preview-box" style="margin-top: 8px;">
+            <img id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com" alt="QR Code">
+            <div>
+              <div style="font-size:0.8rem; font-weight:700; color:#a78bfa;">Auto-Generated QR</div>
+              <div style="font-size:0.75rem; color:#9ca3af;">Scans directly to live portfolio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="fullName" value="Zeshan Ali" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Professional Title</label>
+          <input type="text" id="profTitle" value="Senior Microsoft Specialist & Full Stack Dev" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" value="zeshan@example.com" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" value="+923001234567" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Location / City</label>
+          <input type="text" id="location" value="Swat, KPK, Pakistan" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Website / LinkedIn URL</label>
+          <input type="url" id="website" value="https://linkedin.com" oninput="updatePreview(); updateQR();">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>GitHub URL</label>
+          <input type="url" id="githubUrl" placeholder="https://github.com/username" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <label>Twitter / X URL</label>
+          <input type="url" id="twitterUrl" placeholder="https://twitter.com/username" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Portfolio / Personal Website URL</label>
+        <input type="url" id="portfolioUrl" placeholder="https://yourportfolio.com" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="toggle-summary" class="section-toggle" checked onchange="updatePreview()"> 
+          Professional Summary (About Me)
+        </label>
+        <textarea id="summary" rows="3" oninput="updatePreview()" style="margin-top: 8px;">Seeking an ideal professional environment to channel clinical and technical skills, dedication, and team spirit to discover qualities and capabilities in full stack engineering.</textarea>
+      </div>
+    </div>
+
+    <!-- Experience Section -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-exp" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-briefcase"></i> Work Experience</span>
+        <button class="btn btn-secondary" onclick="addDynamicField('exp-container', 'Role Title', 'Company Name', 'Duration')"><i class="fa-solid fa-plus"></i> Add Experience</button>
+      </div>
+      <div id="exp-container"></div>
+    </div>
+
+    <!-- Projects Section -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-proj" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-rocket"></i> Key Projects</span>
+        <button class="btn btn-secondary" onclick="addDynamicField('proj-container', 'Project Title', 'Tech Stack / Subtitle', 'Link/Date')"><i class="fa-solid fa-plus"></i> Add Project</button>
+      </div>
+      <div id="proj-container"></div>
+    </div>
+
+    <!-- Education Section -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-edu" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-graduation-cap"></i> Education & Degree</span>
+        <button class="btn btn-secondary" onclick="addDynamicField('edu-container', 'Degree Name', 'University / Board', 'Year')"><i class="fa-solid fa-plus"></i> Add Education</button>
+      </div>
+      <div id="edu-container"></div>
+    </div>
+
+    <!-- Certifications Section -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-cert" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-certificate"></i> Certifications & Licenses</span>
+        <button class="btn btn-secondary" onclick="addDynamicField('cert-container', 'Certification Title', 'Issuing Body', 'Date')"><i class="fa-solid fa-plus"></i> Add Certification</button>
+      </div>
+      <div id="cert-container"></div>
+    </div>
+
+    <!-- Languages -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-lang" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-language"></i> Languages</span>
+      </div>
+      <div class="form-group">
+        <label>Languages (Comma Separated)</label>
+        <input type="text" id="langInput" value="English (Native), Urdu (Fluent), Pashto" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="card">
+      <div class="card-title">
+        <span><input type="checkbox" id="toggle-tech-skills" class="section-toggle" checked onchange="updatePreview()"> <i class="fa-solid fa-code"></i> Technical Skills & Tools</span>
+      </div>
+      <div class="form-group">
+        <label>Technical Skills & Tools (Comma Separated)</label>
+        <input type="text" id="skillsInput" value="JavaScript, React, Python, Docker, Microsoft Office 365, Git, Linux" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <!-- Cover Letter Generator -->
+    <div class="card">
+      <div class="card-title"><span><i class="fa-solid fa-file-signature"></i> AI Cover Letter Generator</span></div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="clCompany" placeholder="e.g., Tech Corp">
+        </div>
+        <div class="form-group">
+          <label>Job Title</label>
+          <input type="text" id="clRole" placeholder="e.g., Senior Developer">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Key Achievements / Points to Include (Comma Separated)</label>
+        <input type="text" id="clPoints" placeholder="e.g., 5 years experience, led team of 10, increased revenue by 20%">
+      </div>
+      <button class="btn btn-purple" onclick="generateCoverLetter()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Cover Letter</button>
+      <div class="form-group" style="margin-top: 16px;">
+        <textarea id="clOutput" rows="8" readonly style="width: 100%; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; font-size: 0.9rem; resize: vertical;"></textarea>
+        <button class="btn btn-secondary" style="margin-top: 8px;" onclick="copyCoverLetter()"><i class="fa-solid fa-copy"></i> Copy to Clipboard</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RESULTANT INTERACTIVE CV VIEW -->
+  <div id="preview-tab" class="layout-classic">
+    
+    <!-- Top Header -->
+    <div class="cv-top-header" id="headerBg">
+      <div class="cv-avatar-container">
+        <img id="pv-img" class="cv-avatar" src="https://via.placeholder.com/150" alt="Profile Picture">
+      </div>
+      <div class="cv-name" id="pv-name">Zeshan Ali</div>
+      <div class="cv-role" id="pv-title">Senior Microsoft Specialist & Full Stack Dev</div>
+
+      <!-- Action Buttons (Direct Functional Links) -->
+      <div class="action-bar">
+        <div class="action-row">
+          <a id="link-email" href="#" class="action-link"><i class="fa-solid fa-envelope"></i> Email</a>
+          <a id="link-phone" href="#" class="action-link"><i class="fa-solid fa-phone"></i> Call</a>
+        </div>
+        <div class="action-row">
+          <a id="link-location" href="#" target="_blank" class="action-link"><i class="fa-solid fa-location-dot"></i> <span id="pv-location-txt">Location</span></a>
+          <a id="link-web" href="#" target="_blank" class="action-link"><i class="fa-solid fa-globe"></i> LinkedIn</a>
+        </div>
+        <div class="action-row">
+          <a id="link-github" href="#" target="_blank" class="action-link" style="display:none;"><i class="fa-brands fa-github"></i> GitHub</a>
+          <a id="link-twitter" href="#" target="_blank" class="action-link" style="display:none;"><i class="fa-brands fa-x-twitter"></i> Twitter</a>
+          <a id="link-portfolio" href="#" target="_blank" class="action-link" style="display:none;"><i class="fa-solid fa-briefcase"></i> Portfolio</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body Cards -->
+    <div class="cv-body">
+      
+      <div class="cv-card" id="pv-summary-card">
+        <h2><i class="fa-solid fa-user"></i> About Me</h2>
+        <p id="pv-summary" style="font-size:0.9rem; color:#4b5563; line-height:1.6;"></p>
+      </div>
+
+      <div class="cv-card" id="pv-exp-card">
+        <h2><i class="fa-solid fa-briefcase"></i> Work Experience</h2>
+        <div id="pv-experience"></div>
+      </div>
+
+      <div class="cv-card" id="pv-proj-card">
+        <h2><i class="fa-solid fa-rocket"></i> Projects</h2>
+        <div id="pv-projects"></div>
+      </div>
+
+      <div class="cv-card" id="pv-edu-card">
+        <h2><i class="fa-solid fa-graduation-cap"></i> Education</h2>
+        <div id="pv-education"></div>
+      </div>
+
+      <div class="cv-card" id="pv-cert-card">
+        <h2><i class="fa-solid fa-award"></i> Certifications</h2>
+        <div id="pv-certifications"></div>
+      </div>
+
+      <div class="cv-card" id="pv-lang-card">
+        <h2><i class="fa-solid fa-language"></i> Languages</h2>
+        <div id="pv-languages"></div>
+      </div>
+
+      <div class="cv-card" id="pv-skills-card">
+        <h2><i class="fa-solid fa-code"></i> Technical Skills</h2>
+        <div id="pv-skills"></div>
+      </div>
+
+      <!-- QR Code Interactive Section -->
+      <div class="cv-card qr-cv-card" id="pv-qr-card">
+        <h2 style="justify-content:center;"><i class="fa-solid fa-qrcode"></i> Scan Live Portfolio</h2>
+        <p style="font-size:0.8rem; color:#6b7280; margin-bottom:8px;">Scan with smartphone camera to view full digital portfolio</p>
+        <img id="pv-qr" src="" alt="Portfolio QR Code">
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ===================== ADMIN PROTECTION =====================
+  // CHANGE THIS PASSWORD to whatever you want (keep it secret)
+  const ADMIN_PASSWORD = "career2026";
+
+  let avatarDataUrl = 'https://via.placeholder.com/150';
+  let currentThemeColor = '#111827';
+  let currentAccentColor = '#7c3aed';
+  let isAdmin = false;
+
+  // Check if already unlocked in this browser session
+  function initAdminMode() {
+    if (sessionStorage.getItem('career_admin') === 'unlocked') {
+      unlockAdmin(true);
+    } else {
+      // Force pure view mode (safe for clients)
+      document.body.classList.add('view-mode');
+      document.body.classList.remove('admin-mode');
+      document.body.style.padding = '0';
+      document.body.style.backgroundColor = '#f3f4f6';
+      // Make sure preview is visible
+      const previewTab = document.getElementById('preview-tab');
+      if (previewTab) {
+        previewTab.style.display = 'block';
+      }
+      const editTab = document.getElementById('edit-tab');
+      if (editTab) {
+        editTab.style.display = 'none';
+      }
+      updatePreview();
+    }
+  }
+
+  function openAdminModal() {
+    document.getElementById('adminModal').classList.add('show');
+    document.getElementById('adminPassword').value = '';
+    document.getElementById('adminError').style.display = 'none';
+    setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+  }
+
+  function closeAdminModal() {
+    document.getElementById('adminModal').classList.remove('show');
+  }
+
+  function attemptAdminLogin() {
+    const input = document.getElementById('adminPassword').value;
+    if (input === ADMIN_PASSWORD) {
+      sessionStorage.setItem('career_admin', 'unlocked');
+      unlockAdmin();
+      closeAdminModal();
+    } else {
+      document.getElementById('adminError').style.display = 'block';
+      document.getElementById('adminPassword').value = '';
+      document.getElementById('adminPassword').focus();
+    }
+  }
+
+  function unlockAdmin(silent = false) {
+    isAdmin = true;
+    document.body.classList.remove('view-mode');
+    document.body.classList.add('admin-mode');
+    // Restore normal body padding for admin UI
+    document.body.style.padding = '15px';
+    document.body.style.backgroundColor = 'var(--bg-dark)';
+    // Show edit tab by default when unlocking
+    switchTab('edit');
+    if (!silent) {
+      console.log('Admin mode unlocked');
+    }
+  }
+
+  function lockAdmin() {
+    isAdmin = false;
+    sessionStorage.removeItem('career_admin');
+    document.body.classList.add('view-mode');
+    document.body.classList.remove('admin-mode');
+    document.body.style.padding = '0';
+    document.body.style.backgroundColor = '#f3f4f6';
+    // Force pure portfolio view
+    document.getElementById('edit-tab').style.display = 'none';
+    document.getElementById('preview-tab').style.display = 'block';
+    updatePreview();
+  }
+
+  // Copy clean client link (no admin params)
+  function copyClientLink() {
+    const url = window.location.origin + window.location.pathname;
+    navigator.clipboard.writeText(url).then(() => {
+      alert('Client Link copied!\n\nShare this link with your client.\nThey will only see the portfolio (no editing).');
+    }).catch(() => {
+      prompt('Copy this Client Link:', url);
+    });
+  }
+
+  function switchTab(tab) {
+    // Only allow tab switching in admin mode
+    if (!isAdmin && !document.body.classList.contains('admin-mode')) return;
+
+    const editTab = document.getElementById('edit-tab');
+    const previewTab = document.getElementById('preview-tab');
+    const editBtn = document.getElementById('tab-edit-btn');
+    const previewBtn = document.getElementById('tab-preview-btn');
+
+    if(tab === 'edit') {
+      editTab.style.display = 'block';
+      previewTab.style.display = 'none';
+      editBtn.classList.add('active');
+      previewBtn.classList.remove('active');
+    } else {
+      editTab.style.display = 'none';
+      previewTab.style.display = 'block';
+      previewBtn.classList.add('active');
+      editBtn.classList.remove('active');
+      updatePreview();
+    }
+  }
+
+  function changeTheme(color, accent) {
+    currentThemeColor = color;
+    currentAccentColor = accent;
+    document.documentElement.style.setProperty('--theme-color', color);
+    document.documentElement.style.setProperty('--theme-accent', accent);
+    document.getElementById('headerBg').style.backgroundColor = color;
+    // Update active swatch
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    event.target.classList.add('active');
+    updatePreview();
+  }
+
+  function changeLayout(layout) {
+    const preview = document.getElementById('preview-tab');
+    preview.classList.remove('layout-classic', 'layout-modern', 'layout-minimal');
+    preview.classList.add('layout-' + layout);
+  }
+
+  function togglePreviewTheme() {
+    document.getElementById('preview-tab').classList.toggle('dark-preview');
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        avatarDataUrl = e.target.result;
+        document.getElementById('pv-img').src = avatarDataUrl;
+      }
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function updateQR() {
+    const url = document.getElementById('website').value || 'https://github.com';
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}`;
+    document.getElementById('qrImg').src = qrUrl;
+    document.getElementById('pv-qr').src = qrUrl;
+  }
+
+  function addDynamicField(containerId, titleP, subP, extraP) {
+    const container = document.getElementById(containerId);
+    const div = document.createElement('div');
+    div.className = 'dynamic-item';
+    div.innerHTML = `
+      <div class="grid-2">
+        <div class="form-group">
+          <input type="text" class="dyn-title" placeholder="${titleP}" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <input type="text" class="dyn-sub" placeholder="${subP}" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="form-group">
+        <input type="text" class="dyn-extra" placeholder="${extraP}" oninput="updatePreview()">
+      </div>
+      <div class="form-group">
+        <textarea class="dyn-desc" rows="2" placeholder="Detailed description or achievements..." oninput="updatePreview()"></textarea>
+      </div>
+      <button class="btn btn-pink" style="padding:4px 8px; font-size:0.7rem;" onclick="this.parentElement.remove(); updatePreview();"><i class="fa-solid fa-trash"></i> Delete Entry</button>
+    `;
+    container.appendChild(div);
+  }
+
+  function scanATS() {
+    const desc = document.getElementById('atsJobDesc').value;
+    if(!desc.trim()) {
+      alert('Please paste a Job Description first!');
+      return;
+    }
+    // Simple keyword-based scoring (improved from pure random)
+    const skills = document.getElementById('skillsInput').value.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    const summary = document.getElementById('summary').value.toLowerCase();
+    const jobLower = desc.toLowerCase();
+    let matches = 0;
+    skills.forEach(skill => {
+      if (jobLower.includes(skill)) matches++;
+    });
+    // Bonus for summary length / presence
+    if (summary.length > 50) matches += 2;
+    const totalPossible = Math.max(skills.length + 2, 5);
+    let score = Math.min(98, Math.round(60 + (matches / totalPossible) * 40));
+    document.getElementById('atsResult').innerHTML = `<i class="fa-solid fa-circle-check"></i> ATS Match Score: ${score}% Match for target position!`;
+  }
+
+  function updateCompleteness() {
+    let score = 0;
+    if (document.getElementById('fullName').value.trim()) score++;
+    if (document.getElementById('profTitle').value.trim()) score++;
+    if (document.getElementById('email').value.trim()) score++;
+    if (document.getElementById('phone').value.trim()) score++;
+    if (document.getElementById('summary').value.trim()) score++;
+    
+    const hasSkills = document.getElementById('skillsInput').value.trim().length > 0;
+    const hasExp = document.querySelectorAll('#exp-container .dynamic-item').length > 0;
+    const hasEdu = document.querySelectorAll('#edu-container .dynamic-item').length > 0;
+    if (hasSkills || hasExp || hasEdu) score++;
+
+    const pct = Math.round((score / 6) * 100);
+    document.getElementById('completeness-bar').style.width = pct + '%';
+    document.getElementById('completeness-text').innerText = pct + '% Complete';
+    
+    const bar = document.getElementById('completeness-bar');
+    if (pct < 40) bar.style.background = 'linear-gradient(90deg, #ef4444, #f97316)';
+    else if (pct < 80) bar.style.background = 'linear-gradient(90deg, #f59e0b, #eab308)';
+    else bar.style.background = 'linear-gradient(90deg, #10b981, #06b6d4)';
+  }
+
+  function updatePreview() {
+    document.getElementById('pv-name').innerText = document.getElementById('fullName').value || 'Your Name';
+    document.getElementById('pv-title').innerText = document.getElementById('profTitle').value || 'Your Title';
+    document.getElementById('pv-summary').innerText = document.getElementById('summary').value || '';
+    
+    const email = document.getElementById('email').value || '';
+    const phone = document.getElementById('phone').value || '';
+    const location = document.getElementById('location').value || 'Location';
+    const web = document.getElementById('website').value || '';
+    const github = document.getElementById('githubUrl').value || '';
+    const twitter = document.getElementById('twitterUrl').value || '';
+    const portfolio = document.getElementById('portfolioUrl').value || '';
+
+    document.getElementById('pv-location-txt').innerText = location;
+
+    // Direct Action Links
+    document.getElementById('link-email').href = email ? `mailto:${email}` : '#';
+    document.getElementById('link-phone').href = phone ? `tel:${phone}` : '#';
+    document.getElementById('link-location').href = location ? `https://maps.google.com/?q=${encodeURIComponent(location)}` : '#';
+    document.getElementById('link-web').href = web.startsWith('http') ? web : (web ? `https://${web}` : '#');
+
+    // Social Links Visibility
+    const linkGithub = document.getElementById('link-github');
+    const linkTwitter = document.getElementById('link-twitter');
+    const linkPortfolio = document.getElementById('link-portfolio');
+
+    linkGithub.href = github.startsWith('http') ? github : (github ? `https://${github}` : '#');
+    linkGithub.style.display = github ? 'inline-flex' : 'none';
+
+    linkTwitter.href = twitter.startsWith('http') ? twitter : (twitter ? `https://${twitter}` : '#');
+    linkTwitter.style.display = twitter ? 'inline-flex' : 'none';
+
+    linkPortfolio.href = portfolio.startsWith('http') ? portfolio : (portfolio ? `https://${portfolio}` : '#');
+    linkPortfolio.style.display = portfolio ? 'inline-flex' : 'none';
+
+    // Toggle visibility of sections based on checkboxes
+    const toggleSection = (checkboxId, cardId) => {
+      const checkbox = document.getElementById(checkboxId);
+      const card = document.getElementById(cardId);
+      if (checkbox && card) {
+        card.style.display = checkbox.checked ? 'block' : 'none';
+      }
+    };
+
+    toggleSection('toggle-summary', 'pv-summary-card');
+    toggleSection('toggle-exp', 'pv-exp-card');
+    toggleSection('toggle-proj', 'pv-proj-card');
+    toggleSection('toggle-edu', 'pv-edu-card');
+    toggleSection('toggle-cert', 'pv-cert-card');
+    toggleSection('toggle-lang', 'pv-lang-card');
+    toggleSection('toggle-tech-skills', 'pv-skills-card');
+    toggleSection('toggle-qr', 'pv-qr-card');
+
+    // Timeline Rendering
+    const renderTimeline = (containerId, targetId) => {
+      const items = document.querySelectorAll(`#${containerId} .dynamic-item`);
+      const target = document.getElementById(targetId);
+      target.innerHTML = '';
+      items.forEach(item => {
+        const t = item.querySelector('.dyn-title').value;
+        const s = item.querySelector('.dyn-sub').value;
+        const e = item.querySelector('.dyn-extra').value;
+        const d = item.querySelector('.dyn-desc').value;
+        if(t || s) {
+          target.innerHTML += `
+            <div class="timeline-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <strong style="font-size:0.92rem; color:#1f2937;">${t}</strong>
+                <span style="font-size:0.75rem; color:#6b7280; font-weight:600;">${e}</span>
+              </div>
+              <div style="font-size:0.82rem; color:${currentAccentColor}; font-weight:700; margin-bottom:4px;">${s}</div>
+              <p style="font-size:0.83rem; color:#4b5563; line-height:1.5;">${d}</p>
+            </div>
+          `;
+        }
+      });
+    };
+
+    renderTimeline('exp-container', 'pv-experience');
+    renderTimeline('proj-container', 'pv-projects');
+    renderTimeline('edu-container', 'pv-education');
+    renderTimeline('cert-container', 'pv-certifications');
+
+    // Languages
+    const langs = document.getElementById('langInput').value.split(',');
+    const langPv = document.getElementById('pv-languages');
+    langPv.innerHTML = '';
+    langs.forEach(l => {
+      if(l.trim()) langPv.innerHTML += `<span class="badge"><i class="fa-solid fa-language" style="color:${currentAccentColor}"></i> ${l.trim()}</span>`;
+    });
+
+    // Skills
+    const skills = document.getElementById('skillsInput').value.split(',');
+    const skillsPv = document.getElementById('pv-skills');
+    skillsPv.innerHTML = '';
+    skills.forEach(s => {
+      if(s.trim()) skillsPv.innerHTML += `<span class="badge"><i class="fa-solid fa-check" style="color:${currentAccentColor}"></i> ${s.trim()}</span>`;
+    });
+
+    updateQR();
+    updateCompleteness();
+  }
+
+  function generateCoverLetter() {
+    const name = document.getElementById('fullName').value || '[Your Name]';
+    const company = document.getElementById('clCompany').value || '[Company Name]';
+    const role = document.getElementById('clRole').value || '[Job Title]';
+    const points = document.getElementById('clPoints').value || '[Your key achievements]';
+    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const plainText = `Dear Hiring Manager at ${company},\n\nI am writing to express my strong interest in the ${role} position. With my background and passion for excellence, I am confident in my ability to contribute effectively to your team.\n\nThroughout my career, I have consistently demonstrated my capabilities, including:\n- ${points.split(',').map(p => p.trim()).join('\n- ')}\n\nI am particularly drawn to ${company} because of your reputation for innovation and excellence. I would welcome the opportunity to discuss how my skills and experiences align with your needs.\n\nThank you for considering my application. I look forward to the possibility of contributing to your team.\n\nSincerely,\n${name}\n${today}`;
+  
+    document.getElementById('clOutput').value = plainText;
+  }
+
+  function copyCoverLetter() {
+    const copyText = document.getElementById('clOutput');
+    copyText.select();
+    copyText.setSelectionRange(0, 99999); 
+    navigator.clipboard.writeText(copyText.value).then(() => {
+      alert('Cover letter copied to clipboard!');
+    });
+  }
+
+  // Kept for backward compatibility
+  function copyLiveLink() {
+    copyClientLink();
+  }
+
+  // Improved Backup & Restore (now includes dynamic sections)
+  function collectDynamic(containerId) {
+    const items = [];
+    document.querySelectorAll(`#${containerId} .dynamic-item`).forEach(item => {
+      items.push({
+        title: item.querySelector('.dyn-title')?.value || '',
+        sub: item.querySelector('.dyn-sub')?.value || '',
+        extra: item.querySelector('.dyn-extra')?.value || '',
+        desc: item.querySelector('.dyn-desc')?.value || ''
+      });
+    });
+    return items;
+  }
+
+  function saveJSON() {
+    const data = {
+      fullName: document.getElementById('fullName').value,
+      profTitle: document.getElementById('profTitle').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      location: document.getElementById('location').value,
+      website: document.getElementById('website').value,
+      githubUrl: document.getElementById('githubUrl').value,
+      twitterUrl: document.getElementById('twitterUrl').value,
+      portfolioUrl: document.getElementById('portfolioUrl').value,
+      summary: document.getElementById('summary').value,
+      langInput: document.getElementById('langInput').value,
+      skillsInput: document.getElementById('skillsInput').value,
+      avatarDataUrl: avatarDataUrl,
+      themeColor: currentThemeColor,
+      accentColor: currentAccentColor,
+      layout: document.getElementById('layoutSelect').value,
+      experience: collectDynamic('exp-container'),
+      projects: collectDynamic('proj-container'),
+      education: collectDynamic('edu-container'),
+      certifications: collectDynamic('cert-container'),
+      toggles: {
+        summary: document.getElementById('toggle-summary').checked,
+        exp: document.getElementById('toggle-exp').checked,
+        proj: document.getElementById('toggle-proj').checked,
+        edu: document.getElementById('toggle-edu').checked,
+        cert: document.getElementById('toggle-cert').checked,
+        lang: document.getElementById('toggle-lang').checked,
+        skills: document.getElementById('toggle-tech-skills').checked,
+        qr: document.getElementById('toggle-qr').checked
+      }
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cv_data_backup.json';
+    a.click();
+  }
+
+  function triggerRestore() {
+    document.getElementById('restoreFile').click();
+  }
+
+  function populateDynamic(containerId, items, titleP, subP, extraP) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    (items || []).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'dynamic-item';
+      div.innerHTML = `
+        <div class="grid-2">
+          <div class="form-group">
+            <input type="text" class="dyn-title" placeholder="${titleP}" value="${item.title || ''}" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <input type="text" class="dyn-sub" placeholder="${subP}" value="${item.sub || ''}" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-group">
+          <input type="text" class="dyn-extra" placeholder="${extraP}" value="${item.extra || ''}" oninput="updatePreview()">
+        </div>
+        <div class="form-group">
+          <textarea class="dyn-desc" rows="2" placeholder="Detailed description or achievements..." oninput="updatePreview()">${item.desc || ''}</textarea>
+        </div>
+        <button class="btn btn-pink" style="padding:4px 8px; font-size:0.7rem;" onclick="this.parentElement.remove(); updatePreview();"><i class="fa-solid fa-trash"></i> Delete Entry</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function loadJSON(event) {
+    const file = event.target.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if(data.fullName) document.getElementById('fullName').value = data.fullName;
+          if(data.profTitle) document.getElementById('profTitle').value = data.profTitle;
+          if(data.email) document.getElementById('email').value = data.email;
+          if(data.phone) document.getElementById('phone').value = data.phone;
+          if(data.location) document.getElementById('location').value = data.location;
+          if(data.website) document.getElementById('website').value = data.website;
+          if(data.githubUrl) document.getElementById('githubUrl').value = data.githubUrl;
+          if(data.twitterUrl) document.getElementById('twitterUrl').value = data.twitterUrl;
+          if(data.portfolioUrl) document.getElementById('portfolioUrl').value = data.portfolioUrl;
+          if(data.summary) document.getElementById('summary').value = data.summary;
+          if(data.langInput) document.getElementById('langInput').value = data.langInput;
+          if(data.skillsInput) document.getElementById('skillsInput').value = data.skillsInput;
+          
+          if(data.avatarDataUrl) {
+            avatarDataUrl = data.avatarDataUrl;
+            document.getElementById('pv-img').src = avatarDataUrl;
+          }
+          if(data.themeColor && data.accentColor) {
+            changeTheme(data.themeColor, data.accentColor);
+          }
+          if(data.layout) {
+            document.getElementById('layoutSelect').value = data.layout;
+            changeLayout(data.layout);
+          }
+          
+          populateDynamic('exp-container', data.experience, 'Role Title', 'Company Name', 'Duration');
+          populateDynamic('proj-container', data.projects, 'Project Title', 'Tech Stack / Subtitle', 'Link/Date');
+          populateDynamic('edu-container', data.education, 'Degree Name', 'University / Board', 'Year');
+          populateDynamic('cert-container', data.certifications, 'Certification Title', 'Issuing Body', 'Date');
+          
+          if(data.toggles) {
+            document.getElementById('toggle-summary').checked = data.toggles.summary ?? true;
+            document.getElementById('toggle-exp').checked = data.toggles.exp ?? true;
+            document.getElementById('toggle-proj').checked = data.toggles.proj ?? true;
+            document.getElementById('toggle-edu').checked = data.toggles.edu ?? true;
+            document.getElementById('toggle-cert').checked = data.toggles.cert ?? true;
+            document.getElementById('toggle-lang').checked = data.toggles.lang ?? true;
+            document.getElementById('toggle-tech-skills').checked = data.toggles.skills ?? true;
+            document.getElementById('toggle-qr').checked = data.toggles.qr ?? true;
+          }
+          
+          updatePreview();
+          alert('Data successfully restored!');
+        } catch (err) {
+          alert('Error loading file: Invalid JSON');
+          console.error(err);
+        }
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  // Initialize: start in pure View Mode (safe for clients)
+  updatePreview();
+  initAdminMode();
+
+  function exportHTML() {
+    const previewContent = document.getElementById('preview-tab').innerHTML;
+    const fullPage = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Portfolio - ${document.getElementById('fullName').value}</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+          body { background: #f3f4f6; color: #111827; max-width: 650px; margin: 0 auto; padding-bottom: 30px; }
+          .cv-top-header { background-color: ${currentThemeColor}; color: white; padding: 40px 24px 30px 24px; text-align: center; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+          .cv-avatar { width: 110px; height: 110px; border-radius: 20px; object-fit: cover; border: 3px solid rgba(255,255,255,0.9); margin-bottom: 14px; }
+          .cv-name { font-family: 'Outfit', sans-serif; font-size: 1.75rem; font-weight: 800; margin-bottom: 4px; }
+          .cv-role { font-size: 0.95rem; color: #d1d5db; margin-bottom: 22px; }
+          .action-bar { display: flex; flex-direction: column; gap: 10px; align-items: center; max-width: 550px; margin: 0 auto; }
+          .action-row { display: flex; gap: 10px; justify-content: center; width: 100%; flex-wrap: wrap; }
+          .action-link { background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 30px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.2); flex: 1; min-width: 110px; justify-content: center; }
+          .cv-body { padding: 28px 20px; }
+          .cv-card { background: #ffffff; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); border: 1px solid #e5e7eb; page-break-inside: avoid; }
+          .cv-card h2 { font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 800; color: ${currentThemeColor}; border-bottom: 2px solid ${currentThemeColor}; padding-bottom: 8px; margin-bottom: 16px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+          .timeline-item { position: relative; padding-left: 20px; margin-bottom: 16px; border-left: 2px solid #e5e7eb; }
+          .timeline-item::before { content: ''; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: ${currentAccentColor}; }
+          .badge { display: inline-flex; align-items: center; gap: 5px; background: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; color: #374151; margin: 3px; }
+          .qr-cv-card { text-align: center; background: linear-gradient(135deg, #f9fafb 0%, #edf2f7 100%); }
+          .qr-cv-card img { width: 110px; height: 110px; border-radius: 12px; margin: 10px auto; border: 2px solid #e5e7eb; }
+          @media print {
+            body { background: white !important; }
+            .cv-card { box-shadow: none !important; border: 1px solid #ddd !important; page-break-inside: avoid !important; }
+          }
+        </style>
+      </head>
+      <body>
+        ${previewContent}
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([fullPage], { type: 'text/html' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'portfolio.html';
+    link.click();
+  }
+</script>
+
+</body>
+</html>
